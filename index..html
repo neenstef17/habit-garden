@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8edf4">
+<title>Habit Garden</title>
+<style>
+:root{--ink:#684d61;--muted:#987f91;--pink:#b77d9f;--pink2:#ead6e2;--cream:#fffaf7;--lav:#eee9f6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fbf0f5,#f4eff9 58%,#fff9f4);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:680px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 2px 10px}.brand{font-size:26px;font-weight:800;letter-spacing:-.7px}.date{color:var(--muted);font-size:13px;margin-top:5px}.pill{background:#fff9;border:1px solid #ead9e4;padding:8px 12px;border-radius:99px;font-size:12px;color:#946d87}
+.hero,.panel{background:#ffffffc9;border:1px solid #f0e2eb;border-radius:23px;padding:18px;margin:12px 0;box-shadow:0 8px 24px #88627b0c}
+.herohead{display:flex;justify-content:space-between;gap:12px;align-items:center}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700}.percent{font-size:38px;font-weight:800;color:var(--pink);letter-spacing:-1.5px}.sub{font-size:13px;color:var(--muted)}.track{height:11px;background:#f0e1e9;border-radius:99px;overflow:hidden;margin:14px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#c58aaa,#a994c9);border-radius:99px;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{background:#fff9fc;border-radius:15px;padding:12px 9px;text-align:center}.stat b{display:block;font-size:21px;color:#a87596}.stat span{font-size:11px;color:var(--muted)}
+h2{font-size:16px;margin:18px 2px 9px}.section{margin-top:17px}.section h3{font-size:12px;letter-spacing:1.1px;color:#9b7890;margin:0 4px 9px;text-transform:uppercase}
+.habits{display:grid;grid-template-columns:1fr 1fr;gap:9px}.habit{border:1px solid #f0e1e9;background:#fffdfd;border-radius:15px;padding:13px 11px;display:flex;gap:9px;align-items:center;min-height:58px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}.habit .check{width:22px;height:22px;flex:0 0 22px;border:1.5px solid #d8c3d0;border-radius:8px;display:grid;place-items:center;color:white;font-size:14px}.habit.done{background:#fbf2f7;border-color:#d9b8cc}.habit.done .check{background:#b982a2;border-color:#b982a2}.habit.done .name{text-decoration:line-through;color:#a38b9b}.name{font-size:13px;line-height:1.25}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.button{border:0;border-radius:13px;background:#b77d9f;color:white;padding:12px 15px;font-weight:700;font-size:13px;cursor:pointer}.button.secondary{background:#f2e7ee;color:#805f75}.button:active,.habit:active{transform:scale(.985)}.weeklygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.day{background:#fff8fc;border-radius:11px;padding:9px 2px;text-align:center}.day b{display:block;font-size:12px}.day span{font-size:10px;color:var(--muted)}.day.active{background:#f0e3ed;border:1px solid #dec5d5}.note{font-size:12px;color:var(--muted);line-height:1.45}.footer{text-align:center;color:#a58a9d;font-size:11px;padding:16px}
+@media(max-width:390px){.habits{grid-template-columns:1fr}.brand{font-size:23px}.stats{gap:6px}.stat{padding:10px 5px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">🌷 Habit Garden</div><div class="date" id="today"></div></div><div class="pill">a little progress ♡</div></header>
+<section class="hero">
+ <div class="herohead"><div><div class="eyebrow">Today's growth</div><div class="sub" id="count">0 of 15 habits completed</div></div><div class="percent" id="pct">0%</div></div>
+ <div class="track"><div class="fill" id="fill"></div></div><div class="sub" id="encourage">Every little thing counts. 🌱</div>
+ <div class="stats"><div class="stat"><b id="streak">0 🔥</b><span>Current streak</span></div><div class="stat"><b id="best">0 🌟</b><span>Longest streak</span></div><div class="stat"><b id="weekdays">0 / 7</b><span>Days checked in</span></div></div>
+</section>
+<div class="row"><h2>Today's little goals</h2><button class="button secondary" id="clear">Uncheck all</button></div>
+<div id="habitGroups"></div>
+<section class="panel">
+ <div class="row"><div><div class="eyebrow">Your week in bloom</div><h2 style="margin:5px 0">Weekly recap 🌸</h2></div><div class="pill" id="weeklabel">This week</div></div>
+ <div class="stats"><div class="stat"><b id="weeklyavg">0%</b><span>Average progress</span></div><div class="stat"><b id="weeklytotal">0</b><span>Habits completed</span></div><div class="stat"><b id="weeklydays">0</b><span>Days tracked</span></div></div>
+ <div class="weeklygrid" id="weekgrid"></div>
+ <p class="note" id="weeklynote">Your weekly highlights will appear as you check in.</p>
+</section>
+<div class="footer">Made with 🌷 · Progress, not perfection.</div>
+</main>
+<script>
+const groups=[
+ ["🎀 SELF-CARE",["💊 Take medication","🧴 Morning skincare","🌙 Nighttime skincare","✍️ Journal"]],
+ ["🌱 WELLNESS",["💧 Drink water","🥗 Eat nourishing meals","🚶🏻‍♀️ Move my body","🧘🏻‍♀️ Stretch","📚 Read"]],
+ ["🏡 HOME & LIFE",["🧹 Tidy for 10 minutes","🛏️ Make my bed","🧺 Complete laundry","💰 No unnecessary spending","🐈 Play with Alibi","💗 Do something for myself"]]
+];
+const all=groups.flatMap(g=>g[1]), KEY="habit-garden-v1";
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const dateLabel=()=>new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return {days:{}}}}
+let db=load(),key=todayKey();db.days ||= {};db.days[key] ||= [];
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function dateFromKey(k){return new Date(k+"T12:00:00")}
+function sortedKeys(){return Object.keys(db.days).filter(k=>db.days[k]?.length).sort()}
+function render(){
+ document.getElementById("today").textContent=dateLabel();
+ const done=db.days[key]||[],n=done.length,p=Math.round(n/all.length*100);
+ document.getElementById("count").textContent=`${n} of ${all.length} habits completed`;
+ document.getElementById("pct").textContent=p+"%";document.getElementById("fill").style.width=p+"%";
+ document.getElementById("encourage").textContent=p===100?"Your garden is in full bloom! 🌷":p>=60?"You're blooming beautifully. 🌸":p>0?"Every little step helps you grow. 🌱":"A fresh page, a fresh start. ♡";
+ const host=document.getElementById("habitGroups");host.innerHTML="";
+ groups.forEach(([title,items])=>{const sec=document.createElement("section");sec.className="section";const h=document.createElement("h3");h.textContent=title;sec.append(h);const grid=document.createElement("div");grid.className="habits";
+ items.forEach(item=>{const b=document.createElement("button");b.className="habit"+(done.includes(item)?" done":"");b.setAttribute("aria-pressed",done.includes(item));const c=document.createElement("span");c.className="check";c.textContent=done.includes(item)?"✓":"";const name=document.createElement("span");name.className="name";name.textContent=item;b.append(c,name);b.onclick=()=>{let a=new Set(db.days[key]||[]);a.has(item)?a.delete(item):a.add(item);db.days[key]=all.filter(x=>a.has(x));save();render()};grid.append(b)});sec.append(grid);host.append(sec)});
+ const keys=sortedKeys(),today=dateFromKey(key);
+ let streak=0,best=0,run=0,prev=null;
+ keys.forEach(k=>{const d=dateFromKey(k);if(prev && (d-prev)/86400000===1)run++;else run=1;best=Math.max(best,run);prev=d});
+ let cursor=new Date(today);while(true){const k=`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,"0")}-${String(cursor.getDate()).padStart(2,"0")}`;if((db.days[k]||[]).length){streak++;cursor.setDate(cursor.getDate()-1)}else break}
+ document.getElementById("streak").textContent=streak+" 🔥";document.getElementById("best").textContent=best+" 🌟";
+ const start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7));const week=[];
+ for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;week.push({k,d,n:(db.days[k]||[]).length})}
+ const tracked=week.filter(x=>x.n>0),total=tracked.reduce((s,x)=>s+x.n,0),avg=tracked.length?Math.round(tracked.reduce((s,x)=>s+x.n/all.length*100,0)/tracked.length):0;
+ document.getElementById("weekdays").textContent=tracked.length+" / 7";document.getElementById("weeklyavg").textContent=avg+"%";document.getElementById("weeklytotal").textContent=total;document.getElementById("weeklydays").textContent=tracked.length;
+ document.getElementById("weeklabel").textContent=`${start.toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${today.toLocaleDateString(undefined,{month:"short",day:"numeric"})}`;
+ const wg=document.getElementById("weekgrid");wg.innerHTML="";week.forEach(x=>{const el=document.createElement("div");el.className="day"+(x.n?" active":"");el.innerHTML=`<b>${x.d.toLocaleDateString(undefined,{weekday:"short"})}</b><span>${x.n?x.n+"/"+all.length:"—"}</span>`;wg.append(el)});
+ const counts=all.map(h=>({h,n:keys.filter(k=>{const d=dateFromKey(k);return d>=start&&d<=today&&(db.days[k]||[]).includes(h)}).length})).sort((a,b)=>b.n-a.n);
+ let note=tracked.length?`Most consistent: ${counts[0].h} (${counts[0].n} time${counts[0].n===1?"":"s"}).`:"Your weekly highlights will appear as you check in.";
+ document.getElementById("weeklynote").textContent=note;
+}
+document.getElementById("clear").onclick=()=>{if(confirm("Uncheck all of today's habits?")){db.days[key]=[];save();render()}};
+render();
+</script></body></html>
